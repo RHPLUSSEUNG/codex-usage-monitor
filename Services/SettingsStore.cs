@@ -206,6 +206,14 @@ public static class SettingsStore
         settings.Weekly ??= new MetricSettings { FillColor = "#77A8FF" };
         settings.Cpu ??= new MetricSettings { FillColor = "#F2C66D" };
         settings.Memory ??= new MetricSettings { FillColor = "#D48BFF" };
+        settings.GeminiFiveHour ??= new MetricSettings { FillColor = "#5AA9FF" };
+        settings.GeminiWeekly ??= new MetricSettings { FillColor = "#A68BFF" };
+        settings.ClaudeFiveHour ??= new MetricSettings { FillColor = "#E58E65" };
+        settings.ClaudeWeekly ??= new MetricSettings { FillColor = "#F2C66D" };
+        if (string.IsNullOrWhiteSpace(settings.AgyExecutable))
+            settings.AgyExecutable = "agy";
+        if (!Enum.IsDefined(settings.ResetTimeDisplayMode))
+            settings.ResetTimeDisplayMode = ResetTimeDisplayMode.All;
         NormalizePreset(settings.Preset1, storedVersion);
         NormalizePreset(settings.Preset2, storedVersion);
         NormalizePreset(settings.Preset3, storedVersion);
@@ -228,6 +236,12 @@ public static class SettingsStore
         preset.Weekly ??= new MetricSettings { FillColor = "#77A8FF" };
         preset.Cpu ??= new MetricSettings { FillColor = "#F2C66D" };
         preset.Memory ??= new MetricSettings { FillColor = "#D48BFF" };
+        preset.GeminiFiveHour ??= new MetricSettings { FillColor = "#5AA9FF" };
+        preset.GeminiWeekly ??= new MetricSettings { FillColor = "#A68BFF" };
+        preset.ClaudeFiveHour ??= new MetricSettings { FillColor = "#E58E65" };
+        preset.ClaudeWeekly ??= new MetricSettings { FillColor = "#F2C66D" };
+        if (!Enum.IsDefined(preset.ResetTimeDisplayMode))
+            preset.ResetTimeDisplayMode = ResetTimeDisplayMode.All;
     }
 
     private static bool HasZeroAlpha(string? color) =>

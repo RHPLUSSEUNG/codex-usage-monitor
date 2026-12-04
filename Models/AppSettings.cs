@@ -24,6 +24,14 @@ public enum PercentageMode
     Used
 }
 
+public enum ResetTimeDisplayMode
+{
+    All = 0,
+    CodexOnly = 1,
+    AntigravityOnly = 2,
+    None = 3
+}
+
 public enum CompactBarStyle
 {
     DarkMinimal = 0,
@@ -114,6 +122,9 @@ public sealed class CompactBarPreset
     public string BackgroundColor { get; set; } = "#0016181C";
     public bool TransparentBackground { get; set; } = true;
     public PercentageMode PercentageMode { get; set; } = PercentageMode.Remaining;
+    public bool EnableAntigravity { get; set; }
+    public bool ShowProviderIcons { get; set; } = true;
+    public ResetTimeDisplayMode ResetTimeDisplayMode { get; set; } = ResetTimeDisplayMode.All;
     public bool ShowActivityPanel { get; set; } = true;
     public int ActivityPanelPosition { get; set; } = 3;
     public int ActivityDotPositionPercent { get; set; } = 50;
@@ -125,6 +136,10 @@ public sealed class CompactBarPreset
     public MetricSettings Weekly { get; set; } = new();
     public MetricSettings Cpu { get; set; } = new();
     public MetricSettings Memory { get; set; } = new();
+    public MetricSettings GeminiFiveHour { get; set; } = new() { FillColor = "#5AA9FF" };
+    public MetricSettings GeminiWeekly { get; set; } = new() { FillColor = "#A68BFF" };
+    public MetricSettings ClaudeFiveHour { get; set; } = new() { FillColor = "#E58E65" };
+    public MetricSettings ClaudeWeekly { get; set; } = new() { FillColor = "#F2C66D" };
 
     public static CompactBarPreset Capture(AppSettings settings) => new()
     {
@@ -137,6 +152,9 @@ public sealed class CompactBarPreset
         BackgroundColor = settings.BackgroundColor,
         TransparentBackground = settings.TransparentBackground,
         PercentageMode = settings.PercentageMode,
+        EnableAntigravity = settings.EnableAntigravity,
+        ShowProviderIcons = settings.ShowProviderIcons,
+        ResetTimeDisplayMode = settings.ResetTimeDisplayMode,
         ShowActivityPanel = settings.ShowActivityPanel,
         ActivityPanelPosition = settings.ActivityPanelPosition,
         ActivityDotPositionPercent = settings.ActivityDotPositionPercent,
@@ -147,7 +165,11 @@ public sealed class CompactBarPreset
         FiveHour = AppSettings.CopyMetric(settings.FiveHour),
         Weekly = AppSettings.CopyMetric(settings.Weekly),
         Cpu = AppSettings.CopyMetric(settings.Cpu),
-        Memory = AppSettings.CopyMetric(settings.Memory)
+        Memory = AppSettings.CopyMetric(settings.Memory),
+        GeminiFiveHour = AppSettings.CopyMetric(settings.GeminiFiveHour),
+        GeminiWeekly = AppSettings.CopyMetric(settings.GeminiWeekly),
+        ClaudeFiveHour = AppSettings.CopyMetric(settings.ClaudeFiveHour),
+        ClaudeWeekly = AppSettings.CopyMetric(settings.ClaudeWeekly)
     };
 
     public CompactBarPreset Copy() => new()
@@ -161,6 +183,9 @@ public sealed class CompactBarPreset
         BackgroundColor = BackgroundColor,
         TransparentBackground = TransparentBackground,
         PercentageMode = PercentageMode,
+        EnableAntigravity = EnableAntigravity,
+        ShowProviderIcons = ShowProviderIcons,
+        ResetTimeDisplayMode = ResetTimeDisplayMode,
         ShowActivityPanel = ShowActivityPanel,
         ActivityPanelPosition = ActivityPanelPosition,
         ActivityDotPositionPercent = ActivityDotPositionPercent,
@@ -171,7 +196,11 @@ public sealed class CompactBarPreset
         FiveHour = AppSettings.CopyMetric(FiveHour),
         Weekly = AppSettings.CopyMetric(Weekly),
         Cpu = AppSettings.CopyMetric(Cpu),
-        Memory = AppSettings.CopyMetric(Memory)
+        Memory = AppSettings.CopyMetric(Memory),
+        GeminiFiveHour = AppSettings.CopyMetric(GeminiFiveHour),
+        GeminiWeekly = AppSettings.CopyMetric(GeminiWeekly),
+        ClaudeFiveHour = AppSettings.CopyMetric(ClaudeFiveHour),
+        ClaudeWeekly = AppSettings.CopyMetric(ClaudeWeekly)
     };
 
     public void ApplyTo(AppSettings settings)
@@ -185,6 +214,9 @@ public sealed class CompactBarPreset
         settings.BackgroundColor = BackgroundColor;
         settings.TransparentBackground = TransparentBackground;
         settings.PercentageMode = PercentageMode;
+        settings.EnableAntigravity = EnableAntigravity;
+        settings.ShowProviderIcons = ShowProviderIcons;
+        settings.ResetTimeDisplayMode = ResetTimeDisplayMode;
         settings.ShowActivityPanel = ShowActivityPanel;
         settings.ActivityPanelPosition = AppSettings.NormalizeActivityPanelPosition(
             settings.CompactBarStyle, ActivityPanelPosition);
@@ -197,6 +229,10 @@ public sealed class CompactBarPreset
         AppSettings.CopyMetricInto(Weekly, settings.Weekly);
         AppSettings.CopyMetricInto(Cpu, settings.Cpu);
         AppSettings.CopyMetricInto(Memory, settings.Memory);
+        AppSettings.CopyMetricInto(GeminiFiveHour, settings.GeminiFiveHour);
+        AppSettings.CopyMetricInto(GeminiWeekly, settings.GeminiWeekly);
+        AppSettings.CopyMetricInto(ClaudeFiveHour, settings.ClaudeFiveHour);
+        AppSettings.CopyMetricInto(ClaudeWeekly, settings.ClaudeWeekly);
     }
 }
 
@@ -242,6 +278,10 @@ public sealed class AppSettings
     public int QuietHoursEnd { get; set; } = 8;
     public PercentageMode PercentageMode { get; set; } = PercentageMode.Remaining;
     public string CodexExecutable { get; set; } = "codex";
+    public bool EnableAntigravity { get; set; }
+    public string AgyExecutable { get; set; } = "agy";
+    public bool ShowProviderIcons { get; set; } = true;
+    public ResetTimeDisplayMode ResetTimeDisplayMode { get; set; } = ResetTimeDisplayMode.All;
     public bool ShowActivityPanel { get; set; } = true;
     public int ActivityPanelPosition { get; set; } = 3;
     public int ActivityDotPositionPercent { get; set; } = 50;
@@ -263,6 +303,26 @@ public sealed class AppSettings
     {
         Enabled = true,
         FillColor = "#D48BFF"
+    };
+    public MetricSettings GeminiFiveHour { get; set; } = new()
+    {
+        Enabled = true,
+        FillColor = "#5AA9FF"
+    };
+    public MetricSettings GeminiWeekly { get; set; } = new()
+    {
+        Enabled = true,
+        FillColor = "#A68BFF"
+    };
+    public MetricSettings ClaudeFiveHour { get; set; } = new()
+    {
+        Enabled = true,
+        FillColor = "#E58E65"
+    };
+    public MetricSettings ClaudeWeekly { get; set; } = new()
+    {
+        Enabled = true,
+        FillColor = "#F2C66D"
     };
     public CompactBarPreset? Preset1 { get; set; } = CreateInitialPreset();
     public CompactBarPreset? Preset2 { get; set; }
@@ -313,6 +373,10 @@ public sealed class AppSettings
         QuietHoursEnd = QuietHoursEnd,
         PercentageMode = PercentageMode,
         CodexExecutable = CodexExecutable,
+        EnableAntigravity = EnableAntigravity,
+        AgyExecutable = AgyExecutable,
+        ShowProviderIcons = ShowProviderIcons,
+        ResetTimeDisplayMode = ResetTimeDisplayMode,
         ShowActivityPanel = ShowActivityPanel,
         ActivityPanelPosition = ActivityPanelPosition,
         ActivityDotPositionPercent = ActivityDotPositionPercent,
@@ -324,6 +388,10 @@ public sealed class AppSettings
         Weekly = CopyMetric(Weekly),
         Cpu = CopyMetric(Cpu),
         Memory = CopyMetric(Memory),
+        GeminiFiveHour = CopyMetric(GeminiFiveHour),
+        GeminiWeekly = CopyMetric(GeminiWeekly),
+        ClaudeFiveHour = CopyMetric(ClaudeFiveHour),
+        ClaudeWeekly = CopyMetric(ClaudeWeekly),
         Preset1 = Preset1?.Copy(),
         Preset2 = Preset2?.Copy(),
         Preset3 = Preset3?.Copy()
@@ -361,6 +429,17 @@ public sealed class AppSettings
         PanelId.Weekly or PanelId.WeeklyReset => Weekly,
         PanelId.Cpu => Cpu, _ => Memory
     };
+
+    public bool ShouldShowInlineResetTime(bool isCodex) => ResetTimeDisplayMode switch
+    {
+        ResetTimeDisplayMode.All => true,
+        ResetTimeDisplayMode.CodexOnly => isCodex,
+        ResetTimeDisplayMode.AntigravityOnly => !isCodex,
+        _ => false
+    };
+
+    public IEnumerable<MetricSettings> AllMetrics() =>
+        [FiveHour, Weekly, Cpu, Memory, GeminiFiveHour, GeminiWeekly, ClaudeFiveHour, ClaudeWeekly];
 
     public void NormalizeActivityPanel()
     {

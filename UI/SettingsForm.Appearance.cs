@@ -111,6 +111,9 @@ public sealed partial class SettingsForm
         barRows.Controls.Add(AppearanceRow("CompactBarScale", scaleEditor));
         _percentageMode.Width = 244;
         barRows.Controls.Add(AppearanceRow("DisplayBasis", _percentageMode));
+        barRows.Controls.Add(AppearanceRow("ShowProviderIcons", _showProviderIcons));
+        _resetTimeDisplayMode.Width = 244;
+        barRows.Controls.Add(AppearanceRow("ResetTimeDisplay", _resetTimeDisplayMode));
         var help = new Label { AutoSize = true, MaximumSize = new Size(660, 0), Margin = new Padding(0, 4, 0, 12) };
         SetLocalizationKey(help, "AppearancePreviewHelp");
         var previewRows = AppearanceSection(content, "PreviewTitle");

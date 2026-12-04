@@ -29,8 +29,10 @@ public sealed class UsageMonitorContext : ApplicationContext
     private readonly Action? _startupReady;
     private AppSettings _settings;
     private UsageSnapshot _snapshot = UsageSnapshot.Waiting;
+    private AntigravityUsageSnapshot _antigravitySnapshot = AntigravityUsageSnapshot.Empty;
     private SystemUsageSnapshot _systemSnapshot = SystemUsageSnapshot.Empty;
     private CodexAppServerClient _client;
+    private AntigravityUsageClient _agyClient;
     private UpdateRelease? _availableUpdate;
     private Version? _notifiedUpdateVersion;
     private SettingsForm? _settingsForm;
@@ -51,10 +53,12 @@ public sealed class UsageMonitorContext : ApplicationContext
         Localization.CurrentLanguage = _settings.Language;
         _ = Task.Run(Localization.WarmCache);
         _client = new CodexAppServerClient(_settings.CodexExecutable);
+        _agyClient = new AntigravityUsageClient(_settings.AgyExecutable);
         _uiDispatcher.CreateControl();
         _compactBar = new CompactBarHost(PostToUi);
         _compactBar.SettingsRequested += (_, _) => ShowSettings();
         _compactBar.RefreshRequested += async (_, _) => await RefreshAsync();
+        _compactBar.ResetTimeToggleRequested += (_, _) => ToggleResetTimeDisplay();
         _compactBar.HideRequested += (_, _) => SetCompactBarVisible(false);
         _compactBar.PositionChanged += position =>
         {
@@ -127,7 +131,32 @@ public sealed class UsageMonitorContext : ApplicationContext
         try
         {
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(20));
-            _snapshot = await _client.GetUsageAsync(timeout.Token);
+            Task<UsageSnapshot> codexTask = _client.GetUsageAsync(timeout.Token);
+            Task<AntigravityUsageSnapshot>? agyTask = null;
+            using var agyTimeout = _settings.EnableAntigravity
+                ? new CancellationTokenSource(TimeSpan.FromSeconds(25))
+                : null;
+            if (_settings.EnableAntigravity && agyTimeout is not null)
+                agyTask = _agyClient.GetUsageAsync(agyTimeout.Token);
+
+            UsageSnapshot codexSnapshot = await codexTask;
+            if (agyTask is not null)
+            {
+                AntigravityUsageSnapshot agySnapshot = await agyTask;
+                if (agySnapshot.HasAnyQuota)
+                    _antigravitySnapshot = agySnapshot;
+                else if (_antigravitySnapshot.HasAnyQuota)
+                    _antigravitySnapshot = _antigravitySnapshot with { Error = agySnapshot.Error };
+                else
+                    _antigravitySnapshot = agySnapshot;
+                _snapshot = codexSnapshot with { Antigravity = _antigravitySnapshot };
+            }
+            else
+            {
+                _antigravitySnapshot = AntigravityUsageSnapshot.Empty;
+                _snapshot = codexSnapshot with { Antigravity = null };
+            }
+
             if (string.IsNullOrWhiteSpace(_snapshot.Error))
             {
                 _lastSuccessfulRefresh = _snapshot.UpdatedAt;
@@ -177,8 +206,20 @@ public sealed class UsageMonitorContext : ApplicationContext
 
         string fiveHour = FormatShort(_snapshot.FiveHour);
         string weekly = FormatShort(_snapshot.Weekly);
-        string basis = Localization.Text(_settings.PercentageMode == PercentageMode.Remaining ? "Remaining" : "Used");
-        string tooltip = $"Codex · 5H {fiveHour} · WK {weekly} ({basis})";
+        string tooltip;
+        if (_settings.EnableAntigravity)
+        {
+            string gem5h = FormatShort(_antigravitySnapshot.GeminiFiveHour);
+            string gemWk = FormatShort(_antigravitySnapshot.GeminiWeekly);
+            string claude5h = FormatShort(_antigravitySnapshot.ClaudeFiveHour);
+            string claudeWk = FormatShort(_antigravitySnapshot.ClaudeWeekly);
+            tooltip = $"Codex {fiveHour}/{weekly} · Gemini {gem5h}/{gemWk} · Claude {claude5h}/{claudeWk}";
+        }
+        else
+        {
+            string basis = Localization.Text(_settings.PercentageMode == PercentageMode.Remaining ? "Remaining" : "Used");
+            tooltip = $"Codex · 5H {fiveHour} · WK {weekly} ({basis})";
+        }
         _trayIcon.Text = tooltip.Length <= 127 ? tooltip : tooltip[..127];
     }
 
@@ -238,17 +279,25 @@ public sealed class UsageMonitorContext : ApplicationContext
         }
         else
         {
-            message = string.Join(Environment.NewLine, new[]
+            var lines = new List<string>
             {
                 FormatStatusLine(Localization.Text("FiveHour"), _snapshot.FiveHour),
-                FormatStatusLine(Localization.Text("Weekly"), _snapshot.Weekly),
-                $"{Localization.Text("CpuUsage")}: {FormatSystemPercent(_systemSnapshot.CpuPercent)}",
-                $"{Localization.Text("MemoryUsage")}: {FormatSystemPercent(_systemSnapshot.MemoryPercent)}",
-                $"{Localization.Text("TodayTokens")}: {(_snapshot.TodayTokens?.ToString("N0") ?? Localization.Text(_snapshot.TokenUsageStatus ?? "Unavailable"))}",
-                $"{Localization.Text("LastTokenAggregation")}: {_snapshot.LastTokenUsageDate?.ToString("yyyy-MM-dd") ?? Localization.Text("Unavailable")}",
-                $"{Localization.Text("LifetimeTokens")}: {(_snapshot.LifetimeTokens?.ToString("N0") ?? Localization.Text("Unavailable"))}",
-                $"{Localization.Text("LastUpdated")}: {_snapshot.UpdatedAt:yyyy-MM-dd HH:mm:ss}"
-            });
+                FormatStatusLine(Localization.Text("Weekly"), _snapshot.Weekly)
+            };
+            if (_settings.EnableAntigravity)
+            {
+                lines.Add(FormatStatusLine($"Gemini · {Localization.Text("FiveHour")}", _antigravitySnapshot.GeminiFiveHour));
+                lines.Add(FormatStatusLine($"Gemini · {Localization.Text("Weekly")}", _antigravitySnapshot.GeminiWeekly));
+                lines.Add(FormatStatusLine($"Claude · {Localization.Text("FiveHour")}", _antigravitySnapshot.ClaudeFiveHour));
+                lines.Add(FormatStatusLine($"Claude · {Localization.Text("Weekly")}", _antigravitySnapshot.ClaudeWeekly));
+            }
+            lines.Add($"{Localization.Text("CpuUsage")}: {FormatSystemPercent(_systemSnapshot.CpuPercent)}");
+            lines.Add($"{Localization.Text("MemoryUsage")}: {FormatSystemPercent(_systemSnapshot.MemoryPercent)}");
+            lines.Add($"{Localization.Text("TodayTokens")}: {(_snapshot.TodayTokens?.ToString("N0") ?? Localization.Text(_snapshot.TokenUsageStatus ?? "Unavailable"))}");
+            lines.Add($"{Localization.Text("LastTokenAggregation")}: {_snapshot.LastTokenUsageDate?.ToString("yyyy-MM-dd") ?? Localization.Text("Unavailable")}");
+            lines.Add($"{Localization.Text("LifetimeTokens")}: {(_snapshot.LifetimeTokens?.ToString("N0") ?? Localization.Text("Unavailable"))}");
+            lines.Add($"{Localization.Text("LastUpdated")}: {_snapshot.UpdatedAt:yyyy-MM-dd HH:mm:ss}");
+            message = string.Join(Environment.NewLine, lines);
         }
 
         MessageBox.Show(message, Localization.Text("UsageTitle"), MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -298,6 +347,16 @@ public sealed class UsageMonitorContext : ApplicationContext
         SetCompactBarVisible(!_settings.ShowCompactBar);
     }
 
+    private void ToggleResetTimeDisplay()
+    {
+        _settings.ResetTimeDisplayMode = _settings.ResetTimeDisplayMode == ResetTimeDisplayMode.None
+            ? ResetTimeDisplayMode.All
+            : ResetTimeDisplayMode.None;
+        SettingsStore.Save(_settings);
+        _compactBar.Apply(_settings, _snapshot, _systemSnapshot);
+        DiscardPreparedSettingsForm();
+    }
+
     private void SetCompactBarVisible(bool visible)
     {
         _settings.ShowCompactBar = visible;
@@ -343,6 +402,10 @@ public sealed class UsageMonitorContext : ApplicationContext
             _settings.CodexExecutable,
             form.Result.CodexExecutable,
             StringComparison.OrdinalIgnoreCase);
+        bool agyExecutableChanged = !string.Equals(
+            _settings.AgyExecutable,
+            form.Result.AgyExecutable,
+            StringComparison.OrdinalIgnoreCase);
 
         form.Result.WindowPositionX = _settings.WindowPositionX;
         form.Result.WindowPositionY = _settings.WindowPositionY;
@@ -366,6 +429,10 @@ public sealed class UsageMonitorContext : ApplicationContext
         {
             _client.DisposeAsync().AsTask().GetAwaiter().GetResult();
             _client = new CodexAppServerClient(_settings.CodexExecutable);
+        }
+        if (agyExecutableChanged)
+        {
+            _agyClient = new AntigravityUsageClient(_settings.AgyExecutable);
         }
 
         ApplySettings(startTimer: true);

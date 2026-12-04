@@ -455,4 +455,13 @@
   <data name="ActivityCompleted" xml:space="preserve"><value>完了・待機</value></data>
   <data name="ActivityInterrupted" xml:space="preserve"><value>中断</value></data>
   <data name="ActivityUnknown" xml:space="preserve"><value>不明</value></data>
+  <data name="EnableAntigravity" xml:space="preserve"><value>Antigravity クォータを監視（Gemini・Claude）</value></data>
+  <data name="ShowProviderIcons" xml:space="preserve"><value>プロバイダーアイコンを表示</value></data>
+  <data name="ResetTimeDisplay" xml:space="preserve"><value>リセット時間の表示</value></data>
+  <data name="ResetDisplayAll" xml:space="preserve"><value>すべて表示</value></data>
+  <data name="ResetDisplayCodexOnly" xml:space="preserve"><value>ChatGPT (Codex) のみ</value></data>
+  <data name="ResetDisplayAntigravityOnly" xml:space="preserve"><value>Antigravity (Gemini・Claude) のみ</value></data>
+  <data name="ResetDisplayNone" xml:space="preserve"><value>非表示</value></data>
+  <data name="AgyExecutable" xml:space="preserve"><value>Antigravity CLI 実行ファイル</value></data>
+  <data name="AgyExecutableHint" xml:space="preserve"><value>通常は agy のままにします。PATH で agy が見つからない場合のみフルパスを入力してください。</value></data>
 </root>
