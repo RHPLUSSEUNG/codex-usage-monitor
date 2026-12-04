@@ -41,6 +41,24 @@ internal static class CompactBarRenderer
         }
         string result = Line("FiveHour", snapshot.FiveHour?.ResetsAt) + Environment.NewLine
             + Line("Weekly", snapshot.Weekly?.ResetsAt);
+        if (snapshot.Antigravity is { HasAnyQuota: true } agy)
+        {
+            string AgyLine(string provider, QuotaWindow? fiveHour, QuotaWindow? weekly)
+            {
+                string FormatPart(string label, QuotaWindow? window)
+                {
+                    if (window is null) return $"{label} --%";
+                    string pct = $"{Math.Round(window.RemainingPercent):0}%";
+                    if (window.ResetsAt is null) return $"{label} {pct}";
+                    string resetAt = Localization.Format(language, "ResetAt",
+                        window.ResetsAt.Value.ToLocalTime().ToString("MM-dd HH:mm", CultureInfo.InvariantCulture));
+                    return $"{label} {pct} ({resetAt})";
+                }
+                return $"{provider} · {FormatPart("5H", fiveHour)} · {FormatPart("WK", weekly)}";
+            }
+            result += Environment.NewLine + AgyLine("Gemini", agy.GeminiFiveHour, agy.GeminiWeekly)
+                    + Environment.NewLine + AgyLine("Claude", agy.ClaudeFiveHour, agy.ClaudeWeekly);
+        }
         if (activityState is null)
             return result;
         string stateKey = activityState.Value switch
@@ -196,7 +214,9 @@ internal static class CompactBarRenderer
         ? settings.Metric(id).ShowResetTime : settings.Metric(id).Enabled;
 
     public static Size CalculateSize(AppSettings settings, float scale, int taskbarHeight)
-        => CalculateSize(Layout(settings, scale, taskbarHeight), scale);
+        => settings.EnableAntigravity
+            ? AntigravityBarRenderer.CalculateSize(settings, scale)
+            : CalculateSize(Layout(settings, scale, taskbarHeight), scale);
 
     internal static Size CalculateSize(IReadOnlyList<PanelLayout> panels, float scale)
     {
@@ -221,6 +241,12 @@ internal static class CompactBarRenderer
     {
         if (!themeResolved)
             settings = AppearanceTheme.Resolve(settings);
+        if (settings.EnableAntigravity)
+        {
+            AntigravityBarRenderer.Draw(graphics, size, settings, snapshot, systemUsage, scale, regions,
+                activityState, activityPulseBright);
+            return;
+        }
         MetricVisual[] metrics = Metrics(settings, snapshot, systemUsage);
         graphics.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
         graphics.TextContrast = 0;

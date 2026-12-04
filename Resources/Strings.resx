@@ -455,4 +455,13 @@
   <data name="ActivityCompleted" xml:space="preserve"><value>Completed / idle</value></data>
   <data name="ActivityInterrupted" xml:space="preserve"><value>Interrupted</value></data>
   <data name="ActivityUnknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="EnableAntigravity" xml:space="preserve"><value>Monitor Antigravity quotas (Gemini &amp; Claude)</value></data>
+  <data name="ShowProviderIcons" xml:space="preserve"><value>Show provider icons</value></data>
+  <data name="ResetTimeDisplay" xml:space="preserve"><value>Inline reset times</value></data>
+  <data name="ResetDisplayAll" xml:space="preserve"><value>Show all</value></data>
+  <data name="ResetDisplayCodexOnly" xml:space="preserve"><value>ChatGPT (Codex) only</value></data>
+  <data name="ResetDisplayAntigravityOnly" xml:space="preserve"><value>Antigravity (Gemini &amp; Claude) only</value></data>
+  <data name="ResetDisplayNone" xml:space="preserve"><value>Hide all</value></data>
+  <data name="AgyExecutable" xml:space="preserve"><value>Antigravity CLI executable</value></data>
+  <data name="AgyExecutableHint" xml:space="preserve"><value>Normally leave this as agy. Enter the full path only if agy is not found in PATH.</value></data>
 </root>

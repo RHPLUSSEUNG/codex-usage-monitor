@@ -20,7 +20,11 @@ internal sealed class ResetRefreshGate
             return false;
 
         bool resetReached = (snapshot.FiveHour?.ResetsAt is { } fiveHour && fiveHour <= now)
-                            || (snapshot.Weekly?.ResetsAt is { } weekly && weekly <= now);
+                            || (snapshot.Weekly?.ResetsAt is { } weekly && weekly <= now)
+                            || (snapshot.Antigravity?.GeminiFiveHour?.ResetsAt is { } gem5h && gem5h <= now)
+                            || (snapshot.Antigravity?.GeminiWeekly?.ResetsAt is { } gemWk && gemWk <= now)
+                            || (snapshot.Antigravity?.ClaudeFiveHour?.ResetsAt is { } claude5h && claude5h <= now)
+                            || (snapshot.Antigravity?.ClaudeWeekly?.ResetsAt is { } claudeWk && claudeWk <= now);
         if (!resetReached)
             return false;
 

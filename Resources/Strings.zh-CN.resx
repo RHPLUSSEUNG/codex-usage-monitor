@@ -455,4 +455,13 @@
   <data name="ActivityCompleted" xml:space="preserve"><value>完成/等待</value></data>
   <data name="ActivityInterrupted" xml:space="preserve"><value>中断</value></data>
   <data name="ActivityUnknown" xml:space="preserve"><value>未知</value></data>
+  <data name="EnableAntigravity" xml:space="preserve"><value>监控 Antigravity 额度（Gemini 与 Claude）</value></data>
+  <data name="ShowProviderIcons" xml:space="preserve"><value>显示品牌图标</value></data>
+  <data name="ResetTimeDisplay" xml:space="preserve"><value>重置时间显示</value></data>
+  <data name="ResetDisplayAll" xml:space="preserve"><value>全部显示</value></data>
+  <data name="ResetDisplayCodexOnly" xml:space="preserve"><value>仅显示 ChatGPT (Codex)</value></data>
+  <data name="ResetDisplayAntigravityOnly" xml:space="preserve"><value>仅显示 Antigravity (Gemini 与 Claude)</value></data>
+  <data name="ResetDisplayNone" xml:space="preserve"><value>不显示</value></data>
+  <data name="AgyExecutable" xml:space="preserve"><value>Antigravity CLI 可执行文件</value></data>
+  <data name="AgyExecutableHint" xml:space="preserve"><value>通常保持 agy。仅当 PATH 中找不到 Antigravity CLI 时，输入可执行文件的完整路径。</value></data>
 </root>

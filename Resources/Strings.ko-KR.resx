@@ -455,4 +455,13 @@
   <data name="ActivityCompleted" xml:space="preserve"><value>완료·대기</value></data>
   <data name="ActivityInterrupted" xml:space="preserve"><value>중단</value></data>
   <data name="ActivityUnknown" xml:space="preserve"><value>확인 불가</value></data>
+  <data name="EnableAntigravity" xml:space="preserve"><value>Antigravity 할당량 모니터링 (Gemini · Claude)</value></data>
+  <data name="ShowProviderIcons" xml:space="preserve"><value>프로바이더 아이콘 표시</value></data>
+  <data name="ResetTimeDisplay" xml:space="preserve"><value>초기화 시간 표시</value></data>
+  <data name="ResetDisplayAll" xml:space="preserve"><value>모두 표시</value></data>
+  <data name="ResetDisplayCodexOnly" xml:space="preserve"><value>ChatGPT (Codex)만</value></data>
+  <data name="ResetDisplayAntigravityOnly" xml:space="preserve"><value>Antigravity (Gemini · Claude)만</value></data>
+  <data name="ResetDisplayNone" xml:space="preserve"><value>숨김</value></data>
+  <data name="AgyExecutable" xml:space="preserve"><value>Antigravity CLI 실행 파일</value></data>
+  <data name="AgyExecutableHint" xml:space="preserve"><value>보통 agy 그대로 둡니다. PATH에서 agy를 찾지 못할 때만 전체 경로를 입력하세요.</value></data>
 </root>

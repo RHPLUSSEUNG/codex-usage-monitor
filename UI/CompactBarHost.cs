@@ -14,6 +14,7 @@ internal sealed class CompactBarHost : IDisposable
 
     public event EventHandler? SettingsRequested;
     public event EventHandler? RefreshRequested;
+    public event EventHandler? ResetTimeToggleRequested;
     public event Action<Point>? PositionChanged;
     public event EventHandler? HideRequested;
 
@@ -73,6 +74,7 @@ internal sealed class CompactBarHost : IDisposable
 
         form.SettingsRequested += (_, _) => NotifyOwner(() => SettingsRequested?.Invoke(this, EventArgs.Empty));
         form.RefreshRequested += (_, _) => NotifyOwner(() => RefreshRequested?.Invoke(this, EventArgs.Empty));
+        form.ResetTimeToggleRequested += (_, _) => NotifyOwner(() => ResetTimeToggleRequested?.Invoke(this, EventArgs.Empty));
         form.HideRequested += (_, _) => NotifyOwner(() => HideRequested?.Invoke(this, EventArgs.Empty));
         form.PositionChanged += (_, _) =>
         {
